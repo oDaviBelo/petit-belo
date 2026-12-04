@@ -163,6 +163,19 @@ function cardHtml(p) {
     </article>`;
 }
 
+// Há algo filtrando/ordenando a lista? (busca, categoria ou ordenação diferente do padrão)
+const hasFilters = () => !!state.q || state.cat !== 'todos' || state.sort !== 'destaque';
+
+function clearFilters() {
+  state.q = '';
+  state.cat = 'todos';
+  state.sort = 'destaque';
+  $$('[data-search]').forEach((i) => (i.value = ''));
+  $('[data-sort]').value = 'destaque';
+  if (location.hash.startsWith('#/c/')) history.replaceState(null, '', '#/');
+  renderGrid();
+}
+
 function renderGrid() {
   const list = filtered();
   const cat = state.data.categories.find((c) => c.slug === state.cat);
@@ -170,6 +183,7 @@ function renderGrid() {
   $('[data-catalog-eyebrow]').textContent = cat ? 'Categoria' : 'Catálogo';
   $$('.chip').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.cat === state.cat)));
   $('[data-results]').textContent = list.length ? `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}` : '';
+  $('[data-clear-filters]').hidden = !hasFilters();
 
   if (!list.length) {
     const msg = state.q
@@ -180,6 +194,7 @@ function renderGrid() {
         <h3>${state.q ? 'Nada por aqui' : 'Em breve ♡'}</h3>
         <p>${msg}</p>
         <a class="btn btn--wa" target="_blank" rel="noopener" href="${waLink(`Olá, Petit Belo! Vocês têm ${cat ? cat.name.toLowerCase() : state.q}? 💕`)}">${WA_ICON}Perguntar no WhatsApp</a>
+        ${hasFilters() ? '<p><button type="button" class="link-btn" data-clear-filters>Ver todos os produtos</button></p>' : ''}
       </div>`;
     return;
   }
@@ -544,6 +559,7 @@ function bind() {
       renderGrid();
     }
     if (e.target.closest('[data-close-sheet]')) closeProduct();
+    if (e.target.closest('[data-clear-filters]')) clearFilters();
     if (e.target.closest('[data-open-cart]')) openCart();
     if (e.target.closest('[data-close-cart]')) closeCart();
     const q = e.target.closest('[data-qty]');
