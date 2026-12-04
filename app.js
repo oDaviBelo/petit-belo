@@ -1,0 +1,386 @@
+// Petit Belo — catálogo alimentado pelo Google Drive (via /api/catalogo).
+const WHATSAPP = '5571986362655';
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const ICONS = {
+  lacos: '<svg viewBox="0 0 24 24"><path d="M12 12c-2-3.5-6-5.5-8.5-4.5-1.6.7-1.6 7.3 0 8 2.5 1 6.5-.5 8.5-3.5zM12 12c2-3.5 6-5.5 8.5-4.5 1.6.7 1.6 7.3 0 8-2.5 1-6.5-.5-8.5-3.5z"/><path d="M10.6 13.2 8.5 20l2.2-1 1.3 1.6M13.4 13.2l2.1 6.8-2.2-1"/><circle cx="12" cy="12" r="1.6"/></svg>',
+  vestidos: '<svg viewBox="0 0 24 24"><path d="M9 3l1 4-3.5 13h11L14 7l1-4M10 7h4M9 3c1 1.2 2 1.8 3 1.8S14 4.2 15 3"/></svg>',
+  conjuntos: '<svg viewBox="0 0 24 24"><path d="M5 4l3-1h8l3 1 2 4-3 1.2V12H6V9.2L3 8zM7 14h10l1 7h-5l-1-4-1 4H6z"/></svg>',
+  blusas: '<svg viewBox="0 0 24 24"><path d="M8.5 3.5 4 6l2 4 2-1v11h8V9l2 1 2-4-4.5-2.5c-.5 1.4-1.8 2.3-3.5 2.3s-3-.9-3.5-2.3z"/></svg>',
+  'shorts-saias': '<svg viewBox="0 0 24 24"><path d="M7 4h10l3 15h-6l-2-7-2 7H4z M7 7h10"/></svg>',
+  bebe: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 3 3 2-2 3-2-1v6c0 2-1.3 3-3 3s-3-1-3-3v-6l-2 1-2-3 3-2z"/><path d="M10.5 18.5h3"/></svg>',
+  pijamas: '<svg viewBox="0 0 24 24"><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z"/><path d="M16 4.5v3M14.5 6h3"/></svg>',
+  praia: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M12 2.5v1.3M12 14.2v1.3M5.5 9H4.2M19.8 9h-1.3M3 19c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></svg>',
+  acessorios: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8L18 21l-.8-2.4-2-.8 2-.8z"/></svg>',
+  outros: '<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/></svg>',
+};
+const TINTS = ['var(--blush-2)', 'var(--butter)', 'var(--sage)', 'var(--sky)', 'var(--lilac)'];
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Imagens servidas direto do Google Drive
+const img = (id, w = 800) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+const imgFallback = (id, w = 800) => `https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
+window.__imgErr = (el) => {
+  if (el.dataset.fb) return;
+  el.dataset.fb = 1;
+  el.src = imgFallback(el.dataset.id, el.dataset.w);
+};
+const imgTag = (id, w, alt, cls = '', eager = false) =>
+  `<img src="${img(id, w)}" data-id="${id}" data-w="${w}" alt="${esc(alt)}" class="${cls}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="__imgErr(this)">`;
+
+const money = (v) => (v == null ? 'Consulte' : BRL.format(v));
+const priceHtml = (p, cls = '') =>
+  `<span class="price ${cls}">${p.oldPrice && p.price ? `<s>${money(p.oldPrice)}</s>` : ''}${money(p.price)}</span>`;
+
+const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+const productUrl = (p) => `${location.origin}/#/p/${p.id}`;
+const waProduct = (p, size) =>
+  waLink(
+    `Olá, Petit Belo! 💕 Tenho interesse neste produto:\n\n*${p.title}*${size ? `\nTamanho: ${size}` : ''}\nValor: ${money(p.price)}\n\n${productUrl(p)}`
+  );
+
+const state = { data: null, cat: 'todos', q: '', sort: 'destaque' };
+
+/* ---------------- Data ---------------- */
+async function load() {
+  renderSkeleton();
+  try {
+    const r = await fetch('/api/catalogo', { headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error(r.status);
+    state.data = await r.json();
+  } catch (e) {
+    $('[data-grid]').innerHTML = `
+      <div class="empty">
+        <h3>Ops, o catálogo não carregou</h3>
+        <p>Tente atualizar a página. Se preferir, chame a gente no WhatsApp que mandamos as fotos por lá.</p>
+        <a class="btn btn--wa" href="${waLink('Olá, Petit Belo! Quero ver o catálogo 💕')}" target="_blank" rel="noopener">${WA_ICON}Pedir catálogo no WhatsApp</a>
+      </div>`;
+    $('[data-results]').textContent = '';
+    return;
+  }
+  renderHero();
+  renderCats();
+  route();
+}
+
+/* ---------------- Render ---------------- */
+function renderSkeleton() {
+  $('[data-grid]').innerHTML = Array.from({ length: 8 }, () =>
+    `<div class="card skeleton" aria-hidden="true"><div class="card__media"></div><div class="sk"></div><div class="sk sk--s"></div></div>`
+  ).join('');
+}
+
+function renderHero() {
+  const p = state.data.products.find((x) => x.featured && x.images.length) || state.data.products.find((x) => x.images.length);
+  const el = $('[data-hero-img]');
+  if (!p || !el) return;
+  const pre = new Image();
+  pre.referrerPolicy = 'no-referrer';
+  const set = (src) => { el.style.backgroundImage = `url("${src}")`; el.classList.add('is-loaded'); };
+  pre.onload = () => set(pre.src);
+  pre.onerror = () => { if (!pre.dataset.fb) { pre.dataset.fb = 1; pre.src = imgFallback(p.images[0], 900); } };
+  pre.src = img(p.images[0], 900);
+}
+
+function catVisual(c, i) {
+  const p = state.data.products.find((x) => x.category === c.slug && x.images.length);
+  if (p) return `<span class="cat__img" style="background-image:url('${img(p.images[0], 240)}')"></span>`;
+  return `<span class="cat__img" style="--bg:${TINTS[i % TINTS.length]}">${ICONS[c.slug] || ICONS.outros}</span>`;
+}
+
+function renderCats() {
+  const cats = state.data.categories;
+  // Categorias com produto primeiro
+  const ordered = [...cats].sort((a, b) => (b.count > 0) - (a.count > 0));
+  $('[data-cats]').innerHTML = ordered
+    .map(
+      (c, i) => `
+      <li class="cat ${c.count ? '' : 'cat--empty'}">
+        <a href="#/c/${c.slug}">
+          <span class="cat__ring">${catVisual(c, i)}</span>
+          <span class="cat__name">${esc(c.name)}</span>
+          <span class="cat__count">${c.count ? `${c.count} ${c.count === 1 ? 'peça' : 'peças'}` : 'em breve'}</span>
+        </a>
+      </li>`
+    )
+    .join('');
+
+  const total = state.data.products.length;
+  $('[data-chips]').innerHTML =
+    `<button class="chip" role="tab" data-cat="todos">Todos<small>${total}</small></button>` +
+    ordered
+      .map((c) => `<button class="chip ${c.count ? '' : 'chip--empty'}" role="tab" data-cat="${c.slug}">${esc(c.name)}<small>${c.count}</small></button>`)
+      .join('');
+
+  $('[data-drawer-cats]').innerHTML =
+    `<li><a href="#/c/todos" data-close-drawer>Todos os produtos <span>${total}</span></a></li>` +
+    ordered.map((c) => `<li><a href="#/c/${c.slug}" data-close-drawer>${esc(c.name)} <span>${c.count}</span></a></li>`).join('');
+}
+
+function filtered() {
+  let list = state.data.products.slice();
+  if (state.cat !== 'todos') list = list.filter((p) => p.category === state.cat);
+  if (state.q) {
+    const q = norm(state.q);
+    list = list.filter((p) => norm(`${p.title} ${p.description} ${p.categoryName} ${p.colors.join(' ')}`).includes(q));
+  }
+  const byPrice = (dir) => (a, b) => ((a.price ?? Infinity) - (b.price ?? Infinity)) * dir;
+  if (state.sort === 'menor') list.sort(byPrice(1));
+  if (state.sort === 'maior') list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+  if (state.sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  return list;
+}
+
+function cardHtml(p) {
+  const badge = p.soldOut
+    ? '<span class="card__badge card__badge--out">Esgotado</span>'
+    : p.oldPrice
+    ? '<span class="card__badge">Promo</span>'
+    : p.featured
+    ? '<span class="card__badge">Destaque</span>'
+    : '';
+  const media = p.images.length
+    ? imgTag(p.images[0], 600, p.title) + (p.images[1] ? imgTag(p.images[1], 600, '', 'alt') : '')
+    : `<div class="gallery__noimg">${ICONS[p.category] || ICONS.outros}</div>`;
+  return `
+    <article class="card">
+      <a class="card__link" href="#/p/${p.id}" aria-label="${esc(p.title)}, ${money(p.price)}">
+        <div class="card__media">${badge}${media}</div>
+        <div class="card__body">
+          <span class="card__cat">${esc(p.categoryName)}</span>
+          <h3 class="card__title">${esc(p.title)}</h3>
+          ${priceHtml(p, 'card__price')}
+        </div>
+      </a>
+    </article>`;
+}
+
+function renderGrid() {
+  const list = filtered();
+  const cat = state.data.categories.find((c) => c.slug === state.cat);
+  $('[data-catalog-title]').textContent = state.q ? `Busca: “${state.q}”` : cat ? cat.name : 'Todos os produtos';
+  $('[data-catalog-eyebrow]').textContent = cat ? 'Categoria' : 'Catálogo';
+  $$('.chip').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.cat === state.cat)));
+  $('[data-results]').textContent = list.length ? `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}` : '';
+
+  if (!list.length) {
+    const msg = state.q
+      ? `Não achamos nada para “${esc(state.q)}”. Tente outra palavra ou fale com a gente.`
+      : 'Novidades chegando nesta categoria. Chame no WhatsApp para saber o que já tem disponível.';
+    $('[data-grid]').innerHTML = `
+      <div class="empty">
+        <h3>${state.q ? 'Nada por aqui' : 'Em breve ♡'}</h3>
+        <p>${msg}</p>
+        <a class="btn btn--wa" target="_blank" rel="noopener" href="${waLink(`Olá, Petit Belo! Vocês têm ${cat ? cat.name.toLowerCase() : state.q}? 💕`)}">${WA_ICON}Perguntar no WhatsApp</a>
+      </div>`;
+    return;
+  }
+  $('[data-grid]').innerHTML = list.map(cardHtml).join('');
+}
+
+/* ---------------- Product sheet ---------------- */
+let lastFocus = null;
+function openProduct(id) {
+  const p = state.data.products.find((x) => x.id === id);
+  if (!p) return closeProduct(true);
+  lastFocus = document.activeElement;
+  let size = p.sizes.length === 1 ? p.sizes[0] : '';
+
+  const slides = p.images.length
+    ? p.images.map((im, i) => `<div class="gallery__slide">${imgTag(im, 1200, `${p.title} — foto ${i + 1}`, '', i === 0)}</div>`).join('')
+    : `<div class="gallery__slide gallery__noimg">${ICONS[p.category] || ICONS.outros}</div>`;
+  const multi = p.images.length > 1;
+
+  const related = state.data.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
+  const more = related.length ? related : state.data.products.filter((x) => x.id !== p.id).slice(0, 4);
+
+  const panel = $('[data-sheet-panel]');
+  panel.innerHTML = `
+    <button class="icon-btn sheet__close" aria-label="Fechar" data-close-sheet>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="pd">
+      <div class="gallery">
+        <div class="gallery__track" data-track>${slides}</div>
+        ${multi ? `<div class="gallery__dots">${p.images.map((_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('')}</div>` : ''}
+        ${multi ? `<div class="gallery__thumbs">${p.images.map((im, i) => `<button class="${i ? '' : 'on'}" data-thumb="${i}" aria-label="Foto ${i + 1}">${imgTag(im, 160, '')}</button>`).join('')}</div>` : ''}
+      </div>
+      <div class="pd__info">
+        <div>
+          <p class="eyebrow"><a href="#/c/${p.category}" style="text-decoration:none">${esc(p.categoryName)}</a></p>
+          <h1 id="p-title">${esc(p.title)}</h1>
+        </div>
+        ${priceHtml(p, 'pd__price')}
+        ${p.description ? `<p class="pd__desc">${esc(p.description)}</p>` : ''}
+        ${
+          p.sizes.length
+            ? `<div><p class="pd__label">Tamanho</p><div class="sizes" role="group" aria-label="Tamanho">${p.sizes
+                .map((s) => `<button class="size" aria-pressed="${s === size}" data-size="${esc(s)}">${esc(s)}</button>`)
+                .join('')}</div></div>`
+            : ''
+        }
+        ${
+          p.colors.length || p.fabric
+            ? `<ul class="pd__meta">${p.colors.length ? `<li><strong>Cores:</strong> ${esc(p.colors.join(', '))}</li>` : ''}${p.fabric ? `<li><strong>Tecido:</strong> ${esc(p.fabric)}</li>` : ''}</ul>`
+            : ''
+        }
+        <div class="pd__buy">
+          <a class="btn btn--wa" data-buy target="_blank" rel="noopener" href="${waProduct(p, size)}" ${p.soldOut ? 'aria-disabled="true"' : ''}>
+            ${WA_ICON}${p.soldOut ? 'Esgotado' : 'Comprar pelo WhatsApp'}
+          </a>
+          <p class="pd__hint">${p.soldOut ? 'Chame no WhatsApp para saber quando volta.' : p.sizes.length ? 'Escolha o tamanho e a mensagem já vai pronta.' : 'A mensagem já vai pronta com o produto.'}</p>
+          <button class="pd__share" data-share>Compartilhar produto</button>
+        </div>
+      </div>
+    </div>
+    <section class="related">
+      <h2>Você também vai amar</h2>
+      <div class="grid">${more.map(cardHtml).join('')}</div>
+    </section>`;
+
+  const sheet = $('[data-sheet]');
+  sheet.hidden = false;
+  document.body.classList.add('lock');
+  panel.scrollTop = 0;
+  panel.focus({ preventScroll: true });
+  document.title = `${p.title} · Petit Belo`;
+
+  // Tamanhos
+  const buy = $('[data-buy]', panel);
+  $$('[data-size]', panel).forEach((b) =>
+    b.addEventListener('click', () => {
+      size = size === b.dataset.size ? '' : b.dataset.size;
+      $$('[data-size]', panel).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.size === size)));
+      buy.href = waProduct(p, size);
+    })
+  );
+
+  // Galeria
+  const track = $('[data-track]', panel);
+  const sync = () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    $$('.gallery__dots span', panel).forEach((d, j) => d.classList.toggle('on', j === i));
+    $$('[data-thumb]', panel).forEach((d, j) => d.classList.toggle('on', j === i));
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  $$('[data-thumb]', panel).forEach((b) =>
+    b.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * Number(b.dataset.thumb), behavior: 'smooth' }))
+  );
+
+  $('[data-share]', panel).addEventListener('click', async () => {
+    const url = productUrl(p);
+    try {
+      if (navigator.share) await navigator.share({ title: p.title, text: `${p.title} — Petit Belo`, url });
+      else { await navigator.clipboard.writeText(url); toast('Link copiado!'); }
+    } catch { /* cancelado */ }
+  });
+}
+
+function closeProduct(silent) {
+  const sheet = $('[data-sheet]');
+  if (sheet.hidden) return;
+  sheet.hidden = true;
+  document.body.classList.remove('lock');
+  document.title = 'Petit Belo · Moda infantil & laços';
+  if (!silent && location.hash.startsWith('#/p/')) history.replaceState(null, '', state.cat !== 'todos' ? `#/c/${state.cat}` : '#/');
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------------- Router ---------------- */
+function route() {
+  if (!state.data) return;
+  const h = location.hash;
+  const p = h.match(/^#\/p\/([\w-]+)/);
+  const c = h.match(/^#\/c\/([\w-]+)/);
+  if (p) {
+    renderGrid();
+    openProduct(p[1]);
+    return;
+  }
+  closeProduct(true);
+  if (c) {
+    state.cat = state.data.categories.some((x) => x.slug === c[1]) ? c[1] : 'todos';
+    state.q = '';
+    $$('[data-search]').forEach((i) => (i.value = ''));
+    renderGrid();
+    document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  renderGrid();
+}
+
+/* ---------------- Events ---------------- */
+function bind() {
+  window.addEventListener('hashchange', route);
+
+  document.addEventListener('click', (e) => {
+    const wa = e.target.closest('[data-wa]');
+    if (wa) {
+      e.preventDefault();
+      window.open(waLink('Olá, Petit Belo! Vim pelo site e quero ver as novidades 💕'), '_blank', 'noopener');
+    }
+    const chip = e.target.closest('[data-cat]');
+    if (chip) {
+      const slug = chip.dataset.cat;
+      history.replaceState(null, '', slug === 'todos' ? '#/' : `#/c/${slug}`);
+      state.cat = slug;
+      renderGrid();
+    }
+    if (e.target.closest('[data-close-sheet]')) closeProduct();
+    if (e.target.closest('[data-open-drawer]')) toggleDrawer(true);
+    if (e.target.closest('[data-close-drawer]')) toggleDrawer(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeProduct(); toggleDrawer(false); }
+  });
+
+  let t;
+  $$('[data-search]').forEach((input) =>
+    input.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        state.q = input.value.trim();
+        $$('[data-search]').forEach((i) => i !== input && (i.value = input.value));
+        if (state.q) state.cat = 'todos';
+        if (state.data) renderGrid();
+      }, 180);
+    })
+  );
+  $$('[data-search]').forEach((input) =>
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { toggleDrawer(false); document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' }); }
+    })
+  );
+
+  $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; renderGrid(); });
+
+  const header = $('.header');
+  window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
+
+  $('[data-year]').textContent = new Date().getFullYear();
+}
+
+function toggleDrawer(open) {
+  const d = $('#drawer');
+  if (open === !d.hidden) return;
+  d.hidden = !open;
+  $('[data-open-drawer]').setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('lock', open);
+}
+
+bind();
+load();

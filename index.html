@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Petit Belo · Moda infantil & laços</title>
+  <meta name="description" content="Petit Belo: roupinhas e laços para crianças. Veja o catálogo e compre direto pelo WhatsApp." />
+  <meta name="theme-color" content="#FBF5EF" />
+  <meta property="og:title" content="Petit Belo · Moda infantil & laços" />
+  <meta property="og:description" content="Roupinhas e laços para crianças. Escolha no catálogo e finalize pelo WhatsApp." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#catalogo">Pular para o catálogo</a>
+
+  <div class="topbar">
+    <p>Escolha no catálogo e finalize pelo <a href="#" data-wa>WhatsApp</a> ♡</p>
+  </div>
+
+  <header class="header" id="topo">
+    <div class="wrap header__row">
+      <button class="icon-btn header__menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer" data-open-drawer>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+
+      <a href="#/" class="logo" aria-label="Petit Belo, início">
+        <svg class="logo__bow" viewBox="0 0 64 40" aria-hidden="true">
+          <path d="M32 20c-6-9-17-15-24-12-5 2-5 20 0 22 7 3 18-1 24-10z" />
+          <path d="M32 20c6-9 17-15 24-12 5 2 5 20 0 22-7 3-18-1-24-10z" />
+          <path d="M28 22l-6 15 6-3 3 5 1-17M36 22l6 15-6-3-3 5-1-17" class="logo__tail" />
+          <ellipse cx="32" cy="20" rx="5" ry="6" class="logo__knot" />
+        </svg>
+        <span class="logo__word">Petit <em>Belo</em></span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <a href="#/">Início</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#como-comprar">Como comprar</a>
+      </nav>
+
+      <div class="header__actions">
+        <label class="search" aria-label="Buscar produtos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input type="search" placeholder="Buscar laço, vestido…" data-search autocomplete="off" />
+        </label>
+        <a class="icon-btn icon-btn--wa" href="#" data-wa aria-label="Falar no WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer" aria-label="Menu" hidden>
+    <div class="drawer__panel">
+      <div class="drawer__head">
+        <span class="logo__word">Petit <em>Belo</em></span>
+        <button class="icon-btn" aria-label="Fechar menu" data-close-drawer>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <label class="search search--drawer" aria-label="Buscar produtos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input type="search" placeholder="Buscar laço, vestido…" data-search autocomplete="off" />
+      </label>
+      <p class="drawer__label">Categorias</p>
+      <ul class="drawer__cats" data-drawer-cats></ul>
+      <a class="btn btn--wa drawer__wa" href="#" data-wa>Falar no WhatsApp</a>
+    </div>
+    <div class="drawer__scrim" data-close-drawer></div>
+  </aside>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="eyebrow">Moda infantil &amp; laços</p>
+          <h1>Delicadeza para os <em>pequenos</em> grandes momentos.</h1>
+          <p class="hero__lead">Roupinhas confortáveis e laços feitos com carinho. Escolha no catálogo e a gente finaliza com você pelo WhatsApp.</p>
+          <div class="hero__cta">
+            <a href="#catalogo" class="btn btn--primary">Ver catálogo</a>
+            <a href="#" class="btn btn--ghost" data-wa>Falar com a loja</a>
+          </div>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+          <div class="arch"><div class="arch__img" data-hero-img></div></div>
+          <div class="sticker sticker--bow">
+            <svg viewBox="0 0 64 40"><path d="M32 20c-6-9-17-15-24-12-5 2-5 20 0 22 7 3 18-1 24-10z"/><path d="M32 20c6-9 17-15 24-12 5 2 5 20 0 22-7 3-18-1-24-10z"/><ellipse cx="32" cy="20" rx="5" ry="6"/></svg>
+          </div>
+          <div class="sticker sticker--note">feito com<br/><strong>carinho</strong></div>
+          <span class="dot dot--1"></span><span class="dot dot--2"></span><span class="dot dot--3"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cats" id="categorias" aria-labelledby="cats-title">
+      <div class="wrap">
+        <div class="section__head">
+          <h2 id="cats-title">Compre por categoria</h2>
+        </div>
+        <ul class="cats__list" data-cats></ul>
+      </div>
+    </section>
+
+    <section class="section catalog" id="catalogo" aria-labelledby="catalog-title">
+      <div class="wrap">
+        <div class="section__head section__head--catalog">
+          <div>
+            <p class="eyebrow" data-catalog-eyebrow>Catálogo</p>
+            <h2 id="catalog-title" data-catalog-title>Todos os produtos</h2>
+          </div>
+          <div class="toolbar">
+            <label class="select">
+              <span class="sr">Ordenar</span>
+              <select data-sort>
+                <option value="destaque">Destaques</option>
+                <option value="menor">Menor preço</option>
+                <option value="maior">Maior preço</option>
+                <option value="az">Nome (A–Z)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="chips" role="tablist" aria-label="Filtrar por categoria" data-chips></div>
+
+        <p class="results" data-results aria-live="polite"></p>
+        <div class="grid" data-grid></div>
+      </div>
+    </section>
+
+    <section class="section steps" id="como-comprar" aria-labelledby="steps-title">
+      <div class="wrap">
+        <div class="section__head section__head--center">
+          <p class="eyebrow">Simples assim</p>
+          <h2 id="steps-title">Como comprar</h2>
+        </div>
+        <ol class="steps__list">
+          <li><span class="steps__n">1</span><h3>Escolha</h3><p>Navegue pelas categorias e abra o produto que você amou.</p></li>
+          <li><span class="steps__n">2</span><h3>Selecione</h3><p>Escolha o tamanho (quando houver) e toque em “Comprar pelo WhatsApp”.</p></li>
+          <li><span class="steps__n">3</span><h3>Finalize</h3><p>A mensagem já vai pronta. A loja confirma disponibilidade, pagamento e entrega.</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div>
+        <span class="logo__word logo__word--light">Petit <em>Belo</em></span>
+        <p>Moda infantil e laços para os pequenos grandes momentos.</p>
+      </div>
+      <div>
+        <p class="footer__title">Atendimento</p>
+        <a href="#" data-wa>WhatsApp (71) 98636-2655</a>
+      </div>
+      <div>
+        <p class="footer__title">Navegue</p>
+        <a href="#categorias">Categorias</a><br/>
+        <a href="#catalogo">Catálogo</a><br/>
+        <a href="#como-comprar">Como comprar</a>
+      </div>
+    </div>
+    <div class="wrap footer__bottom">© <span data-year></span> Petit Belo</div>
+  </footer>
+
+  <a class="fab" href="#" data-wa aria-label="Comprar pelo WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>
+  </a>
+
+  <div class="sheet" data-sheet hidden role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <div class="sheet__scrim" data-close-sheet></div>
+    <article class="sheet__panel" data-sheet-panel tabindex="-1"></article>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
