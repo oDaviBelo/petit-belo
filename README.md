@@ -44,7 +44,7 @@ Mova a pasta dele para `_ARQUIVO` (ou qualquer pasta que comece com `_`) ou apag
 
 Abra **/conferir** no site (ex.: `https://petit-belo.vercel.app/conferir`). A página lê o Drive na hora e lista linhas sem pasta, pastas com fotos sem código, preços inválidos, produtos sem foto etc. `?formato=json` devolve o mesmo em JSON.
 
-O site atualiza sozinho em até ~5 minutos (cache da API). Não precisa publicar de novo.
+O site atualiza sozinho em até ~1 minuto (cache da API). Não precisa publicar de novo. Se alguma pasta de produto vier sem fotos (por exemplo, logo depois de mexer no compartilhamento), essa leitura fica só 15 segundos em cache.
 
 ### Formato antigo
 
@@ -55,7 +55,7 @@ Uma pasta de produto com um doc **Dados** (`Titulo - ...`, `Preço - ...`, `Desc
 - `index.html`, `styles.css`, `app.js`: front estático, responsivo, sem build.
 - `lib/catalogo.js`: percorre a pasta pública do Drive (`embeddedfolderview`), lê a planilha (export CSV) e junta os dois. Também gera a lista de problemas.
 - `lib/drive.js`: leitura do Drive (com no máximo 8 leituras simultâneas). `lib/parse.js`: funções puras (CSV, preços, códigos).
-- `api/catalogo.js`: JSON do site, cache de 5 min na CDN. `api/conferir.js`: página /conferir, sem cache.
+- `api/catalogo.js`: JSON do site, cache de 1 min na CDN (15 s quando a leitura parece incompleta). `api/conferir.js`: página /conferir, sem cache.
 - As imagens carregam no navegador direto de `lh3.googleusercontent.com/d/<id>` (com fallback para `drive.google.com/thumbnail`).
 - Variáveis de ambiente opcionais na Vercel: `DRIVE_ROOT_ID` (outra pasta raiz) e `CATALOGO_SHEET_ID` (outra planilha; sem ela, usa a planilha "Catálogo" da pasta raiz).
 - Testes: `npm test` (Node 22+, sem dependências).

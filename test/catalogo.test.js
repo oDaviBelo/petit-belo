@@ -85,3 +85,10 @@ test('pasta que não abre vira erro e o resto continua', async () => {
   assert.ok(products.some((p) => p.code === 'LAC-001'));
   assert.ok(problems.some((p) => p.where === 'Pasta CAMISAS' && /Não consegui abrir/.test(p.msg)));
 });
+
+test('leitura sem fotos ou sem produtos é suspeita (cache curto)', async () => {
+  const { isSuspicious } = await import('../api/catalogo.js');
+  assert.equal(isSuspicious([]), true);
+  assert.equal(isSuspicious([{ images: ['a'] }, { images: [] }]), true);
+  assert.equal(isSuspicious([{ images: ['a'] }]), false);
+});

@@ -57,7 +57,7 @@ export default async function handler(req, res) {
 <body>
 <main>
   <h1>Conferir catálogo</h1>
-  <p class="sub">Lido do Drive agora, ${esc(when)}. O site em si atualiza em até 5 minutos.</p>
+  <p class="sub">Lido do Drive agora, ${esc(when)}. O site em si atualiza em até 1 minuto.</p>
   <div class="stats">
     <div class="stat">${n(data.products.length, 'produto no site', 'produtos no site')}</div>
     <div class="stat">${n(data.categories.length, 'categoria', 'categorias')}</div>
