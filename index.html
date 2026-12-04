@@ -3,16 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Petit Belo · Moda infantil & laços</title>
-  <meta name="description" content="Petit Belo: roupinhas e laços para crianças. Veja o catálogo e compre direto pelo WhatsApp." />
-  <meta name="theme-color" content="#FBF5EF" />
-  <meta property="og:title" content="Petit Belo · Moda infantil & laços" />
-  <meta property="og:description" content="Roupinhas e laços para crianças. Escolha no catálogo e finalize pelo WhatsApp." />
+  <title>Petit Belo · Moda infantil & acessórios</title>
+  <meta name="description" content="Petit Belo: moda infantil e acessórios para meninas e meninos. Veja o catálogo e compre direto pelo WhatsApp." />
+  <meta name="theme-color" content="#FBF1EB" />
+  <meta property="og:title" content="Petit Belo · Moda infantil & acessórios" />
+  <meta property="og:description" content="Feito com amor para todos os momentos da infância. Escolha no catálogo e finalize pelo WhatsApp." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://petit-belo.vercel.app/brand/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+  <link rel="preload" as="image" href="/brand/logo.webp" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -30,13 +35,7 @@
       </button>
 
       <a href="#/" class="logo" aria-label="Petit Belo, início">
-        <svg class="logo__bow" viewBox="0 0 64 40" aria-hidden="true">
-          <path d="M32 20c-6-9-17-15-24-12-5 2-5 20 0 22 7 3 18-1 24-10z" />
-          <path d="M32 20c6-9 17-15 24-12 5 2 5 20 0 22-7 3-18-1-24-10z" />
-          <path d="M28 22l-6 15 6-3 3 5 1-17M36 22l6 15-6-3-3 5-1-17" class="logo__tail" />
-          <ellipse cx="32" cy="20" rx="5" ry="6" class="logo__knot" />
-        </svg>
-        <span class="logo__word">Petit <em>Belo</em></span>
+        <img class="logo__img" src="/brand/logo.webp" alt="Petit Belo" width="459" height="150" />
       </a>
 
       <nav class="nav" aria-label="Principal">
@@ -65,7 +64,7 @@
   <aside class="drawer" id="drawer" aria-label="Menu" hidden>
     <div class="drawer__panel">
       <div class="drawer__head">
-        <span class="logo__word">Petit <em>Belo</em></span>
+        <img class="logo__img" src="/brand/logo.webp" alt="Petit Belo" width="459" height="150" />
         <button class="icon-btn" aria-label="Fechar menu" data-close-drawer>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -99,9 +98,9 @@
     <section class="hero">
       <div class="wrap hero__grid">
         <div class="hero__text">
-          <p class="eyebrow">Moda infantil &amp; laços</p>
+          <p class="eyebrow">Moda infantil &amp; acessórios</p>
           <h1>Delicadeza para os <em>pequenos</em> grandes momentos.</h1>
-          <p class="hero__lead">Roupinhas confortáveis e laços feitos com carinho. Escolha no catálogo e a gente finaliza com você pelo WhatsApp.</p>
+          <p class="hero__lead">Roupinhas e acessórios para meninas e meninos, feitos com amor. Escolha no catálogo e a gente finaliza com você pelo WhatsApp.</p>
           <div class="hero__cta">
             <a href="#catalogo" class="btn btn--primary">Ver catálogo</a>
             <a href="#" class="btn btn--ghost" data-wa>Falar com a loja</a>
@@ -112,7 +111,7 @@
           <div class="sticker sticker--bow">
             <svg viewBox="0 0 64 40"><path d="M32 20c-6-9-17-15-24-12-5 2-5 20 0 22 7 3 18-1 24-10z"/><path d="M32 20c6-9 17-15 24-12 5 2 5 20 0 22-7 3-18-1-24-10z"/><ellipse cx="32" cy="20" rx="5" ry="6"/></svg>
           </div>
-          <div class="sticker sticker--note">feito com<br/><strong>carinho</strong></div>
+          <div class="sticker sticker--note">feito com<br/><strong>amor</strong></div>
           <span class="dot dot--1"></span><span class="dot dot--2"></span><span class="dot dot--3"></span>
         </div>
       </div>
@@ -173,7 +172,7 @@
     <div class="wrap footer__grid">
       <div>
         <span class="logo__word logo__word--light">Petit <em>Belo</em></span>
-        <p>Moda infantil e laços para os pequenos grandes momentos.</p>
+        <p>Feito com amor para todos os momentos da infância. Meninas &amp; meninos.</p>
       </div>
       <div>
         <p class="footer__title">Atendimento</p>

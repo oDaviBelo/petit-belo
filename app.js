@@ -14,7 +14,7 @@ const ICONS = {
   acessorios: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8L18 21l-.8-2.4-2-.8 2-.8z"/></svg>',
   outros: '<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/></svg>',
 };
-const TINTS = ['var(--blush-2)', 'var(--butter)', 'var(--sage)', 'var(--sky)', 'var(--lilac)'];
+const TINTS = ['var(--peach-tint)', 'var(--caramel-tint)', 'var(--sage-tint)', 'var(--baby-tint)', 'var(--peach-soft)'];
 const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>';
 
 const BAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1.1 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>';
@@ -312,7 +312,7 @@ function closeProduct(silent) {
   if (sheet.hidden) return;
   sheet.hidden = true;
   document.body.classList.remove('lock');
-  document.title = 'Petit Belo · Moda infantil & laços';
+  document.title = 'Petit Belo · Moda infantil & acessórios';
   if (!silent && location.hash.startsWith('#/p/')) history.replaceState(null, '', state.cat !== 'todos' ? `#/c/${state.cat}` : '#/');
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 }

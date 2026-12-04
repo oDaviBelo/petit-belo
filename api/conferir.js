@@ -36,21 +36,21 @@ export default async function handler(req, res) {
 <title>Conferir catálogo · Petit Belo</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  body { margin: 0; background: #FBF5EF; color: #3A2430; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #FBF1EB; color: #3E3A2F; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { font: 600 28px/1.2 Georgia, serif; margin: 0 0 4px; }
   h2 { font-size: 17px; margin: 32px 0 10px; }
-  .sub { color: #6E5560; margin: 0 0 20px; }
+  .sub { color: #6B6555; margin: 0 0 20px; }
   .stats { display: flex; flex-wrap: wrap; gap: 10px; }
-  .stat { background: #FFFDFB; border: 1px solid #EADBD3; border-radius: 14px; padding: 10px 16px; }
+  .stat { background: #FFFAF6; border: 1px solid #EADFD5; border-radius: 14px; padding: 10px 16px; }
   .stat b { display: block; font-size: 22px; }
-  .ok { background: #E1E8D8; border-radius: 14px; padding: 14px 18px; margin-top: 24px; }
+  .ok { background: #E8E9DC; border-radius: 14px; padding: 14px 18px; margin-top: 24px; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  li { background: #FFFDFB; border: 1px solid #EADBD3; border-left: 4px solid var(--c); border-radius: 10px; padding: 10px 14px; display: grid; gap: 2px; }
-  li span { color: #6E5560; }
+  li { background: #FFFAF6; border: 1px solid #EADFD5; border-left: 4px solid var(--c); border-radius: 10px; padding: 10px 14px; display: grid; gap: 2px; }
+  li span { color: #6B6555; }
   .erros li { --c: #B3261E; }
   .avisos li { --c: #C98A1B; }
-  a { color: #9B2F63; }
+  a { color: #5E6342; }
   .links { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; }
 </style>
 </head>
