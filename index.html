@@ -51,6 +51,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
           <input type="search" placeholder="Buscar laço, vestido…" data-search autocomplete="off" />
         </label>
+        <button class="icon-btn cart-btn" type="button" aria-label="Abrir sacola" data-open-cart>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1.1 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
+          <span class="cart-btn__count" data-cart-count hidden></span>
+        </button>
         <a class="icon-btn icon-btn--wa" href="#" data-wa aria-label="Falar no WhatsApp">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>
         </a>
@@ -75,6 +79,20 @@
       <a class="btn btn--wa drawer__wa" href="#" data-wa>Falar no WhatsApp</a>
     </div>
     <div class="drawer__scrim" data-close-drawer></div>
+  </aside>
+
+  <aside class="cart" data-cart hidden role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart__scrim" data-close-cart></div>
+    <div class="cart__panel" tabindex="-1" data-cart-panel>
+      <div class="cart__head">
+        <h2 id="cart-title">Sua sacola</h2>
+        <button class="icon-btn" type="button" aria-label="Fechar sacola" data-close-cart>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="cart__body" data-cart-body></div>
+      <div class="cart__foot" data-cart-foot></div>
+    </div>
   </aside>
 
   <main id="main">
@@ -144,8 +162,8 @@
         </div>
         <ol class="steps__list">
           <li><span class="steps__n">1</span><h3>Escolha</h3><p>Navegue pelas categorias e abra o produto que você amou.</p></li>
-          <li><span class="steps__n">2</span><h3>Selecione</h3><p>Escolha o tamanho (quando houver) e toque em “Comprar pelo WhatsApp”.</p></li>
-          <li><span class="steps__n">3</span><h3>Finalize</h3><p>A mensagem já vai pronta. A loja confirma disponibilidade, pagamento e entrega.</p></li>
+          <li><span class="steps__n">2</span><h3>Selecione</h3><p>Escolha o tamanho (quando houver) e adicione à sacola. Dá para juntar várias peças.</p></li>
+          <li><span class="steps__n">3</span><h3>Finalize</h3><p>Na sacola, toque em “Finalizar pelo WhatsApp”: o pedido vai pronto e a loja confirma disponibilidade, pagamento e entrega.</p></li>
         </ol>
       </div>
     </section>

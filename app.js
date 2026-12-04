@@ -17,6 +17,8 @@ const ICONS = {
 const TINTS = ['var(--blush-2)', 'var(--butter)', 'var(--sage)', 'var(--sky)', 'var(--lilac)'];
 const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.5 2.4.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.3.3.5 0 .7-.4 1.6-1.6 1.8-1 .2-2.4-.2-4-1.5-1.5-1.2-2.6-2.9-2.8-3.8-.3-1.2.1-2.1.4-2.6z" class="fill"/></svg>';
 
+const BAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1.1 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>';
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -65,6 +67,7 @@ async function load() {
   }
   renderHero();
   renderCats();
+  cart.sync();
   route();
 }
 
@@ -231,10 +234,13 @@ function openProduct(id) {
             : ''
         }
         <div class="pd__buy">
-          <a class="btn btn--wa" data-buy target="_blank" rel="noopener" href="${waProduct(p, size)}" ${p.soldOut ? 'aria-disabled="true"' : ''}>
-            ${WA_ICON}${p.soldOut ? 'Esgotado' : 'Comprar pelo WhatsApp'}
-          </a>
-          <p class="pd__hint">${p.soldOut ? 'Chame no WhatsApp para saber quando volta.' : p.sizes.length ? 'Escolha o tamanho e a mensagem já vai pronta.' : 'A mensagem já vai pronta com o produto.'}</p>
+          ${
+            p.soldOut
+              ? `<a class="btn btn--wa" aria-disabled="true">${WA_ICON}Esgotado</a>
+                 <p class="pd__hint">Chame no <a href="${waLink(`Olá, Petit Belo! O produto ${p.title}${p.code ? ` (${p.code})` : ''} vai voltar? 💕`)}" target="_blank" rel="noopener">WhatsApp</a> para saber quando volta.</p>`
+              : `<button class="btn btn--primary" type="button" data-add>${BAG_ICON}Adicionar à sacola</button>
+                 <a class="pd__direct" data-buy target="_blank" rel="noopener" href="${waProduct(p, size)}">${WA_ICON}Comprar só este pelo WhatsApp</a>`
+          }
           <button class="pd__share" data-share>Compartilhar produto</button>
         </div>
       </div>
@@ -257,9 +263,28 @@ function openProduct(id) {
     b.addEventListener('click', () => {
       size = size === b.dataset.size ? '' : b.dataset.size;
       $$('[data-size]', panel).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.size === size)));
-      buy.href = waProduct(p, size);
+      if (buy) buy.href = waProduct(p, size);
     })
   );
+
+  const add = $('[data-add]', panel);
+  if (add) {
+    add.addEventListener('click', () => {
+      if (p.sizes.length && !size) {
+        const group = $('.sizes', panel);
+        group.classList.remove('sizes--alert');
+        void group.offsetWidth; // reinicia a animação
+        group.classList.add('sizes--alert');
+        group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast('Escolha o tamanho primeiro');
+        return;
+      }
+      cart.add(p, size);
+      add.innerHTML = `${BAG_ICON}Adicionado ✓`;
+      setTimeout(() => (add.innerHTML = `${BAG_ICON}Adicionar à sacola`), 1600);
+      toast(`${p.title}${size ? ` (${size})` : ''} na sacola`, { label: 'Ver sacola', fn: () => openCart() });
+    });
+  }
 
   // Galeria
   const track = $('[data-track]', panel);
@@ -292,12 +317,190 @@ function closeProduct(silent) {
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 
-function toast(msg) {
+function toast(msg, action) {
+  $$('.toast').forEach((t) => t.remove());
   const t = document.createElement('div');
   t.className = 'toast';
+  t.setAttribute('role', 'status');
   t.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = action.label;
+    b.addEventListener('click', () => { t.remove(); action.fn(); });
+    t.appendChild(b);
+  }
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
+  setTimeout(() => t.remove(), action ? 4000 : 2200);
+}
+
+/* ---------------- Sacola (carrinho) ---------------- */
+// Fica salva no navegador (localStorage). Cada item: produto + tamanho + quantidade,
+// com uma cópia de título/preço/foto para aparecer mesmo antes do catálogo carregar.
+const CART_KEY = 'petitbelo:sacola';
+const MAX_QTY = 20;
+
+const cart = {
+  items: [],
+  load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      this.items = Array.isArray(raw) ? raw.filter((i) => i && i.id && i.qty > 0) : [];
+    } catch {
+      this.items = [];
+    }
+  },
+  save() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(this.items)); } catch { /* modo privado */ }
+    renderCartCount();
+    if (!$('[data-cart]').hidden) renderCart();
+  },
+  key: (id, size) => `${id}|${size || ''}`,
+  find(key) { return this.items.find((i) => this.key(i.id, i.size) === key); },
+  add(p, size) {
+    const it = this.find(this.key(p.id, size));
+    if (it) it.qty = Math.min(MAX_QTY, it.qty + 1);
+    else this.items.push({ id: p.id, size: size || '', qty: 1, title: p.title, code: p.code || '', price: p.price, image: p.images[0] || '' });
+    this.save();
+    bumpCartCount();
+  },
+  setQty(key, qty) {
+    const it = this.find(key);
+    if (!it) return;
+    if (qty <= 0) this.items = this.items.filter((i) => i !== it);
+    else it.qty = Math.min(MAX_QTY, qty);
+    this.save();
+  },
+  remove(key) { this.setQty(key, 0); },
+  clear() { this.items = []; this.save(); },
+  // Atualiza título/preço/foto com o catálogo atual
+  sync() {
+    if (!state.data) return;
+    let changed = false;
+    for (const it of this.items) {
+      const p = state.data.products.find((x) => x.id === it.id);
+      if (!p) continue;
+      const fresh = { title: p.title, code: p.code || '', price: p.price, image: p.images[0] || '' };
+      for (const k in fresh) if (it[k] !== fresh[k]) { it[k] = fresh[k]; changed = true; }
+    }
+    if (changed) this.save();
+    else { renderCartCount(); if (!$('[data-cart]').hidden) renderCart(); }
+  },
+  // Itens com a situação atual: indisponível se saiu do catálogo ou esgotou
+  lines() {
+    return this.items.map((it) => {
+      const p = state.data ? state.data.products.find((x) => x.id === it.id) : null;
+      const unavailable = state.data ? !p || p.soldOut : false;
+      const reason = !state.data ? '' : !p ? 'Saiu do catálogo' : p.soldOut ? 'Esgotado no momento' : '';
+      return { ...it, key: this.key(it.id, it.size), unavailable, reason };
+    });
+  },
+  count() { return this.items.reduce((n, i) => n + i.qty, 0); },
+};
+
+function renderCartCount() {
+  const n = cart.count();
+  const el = $('[data-cart-count]');
+  el.hidden = !n;
+  el.textContent = n > 99 ? '99+' : n;
+  $('[data-open-cart]').setAttribute('aria-label', n ? `Abrir sacola, ${n} ${n === 1 ? 'item' : 'itens'}` : 'Abrir sacola');
+}
+
+function bumpCartCount() {
+  const el = $('[data-cart-count]');
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+function cartMessage(lines) {
+  const ok = lines.filter((l) => !l.unavailable);
+  const priced = ok.filter((l) => l.price != null);
+  const total = priced.reduce((s, l) => s + l.price * l.qty, 0);
+  const consult = ok.length - priced.length;
+  const body = ok
+    .map((l, i) => {
+      const parts = [l.size ? `Tamanho: ${l.size}` : '', `Qtd: ${l.qty}`, l.price != null ? money(l.price * l.qty) : 'Valor a consultar'].filter(Boolean);
+      return `${i + 1}. *${l.title}*${l.code ? ` (${l.code})` : ''}\n    ${parts.join(' · ')}`;
+    })
+    .join('\n');
+  const n = ok.reduce((s, l) => s + l.qty, 0);
+  return (
+    `Olá, Petit Belo! 💕 Quero fazer este pedido:\n\n${body}\n\n` +
+    `*${n} ${n === 1 ? 'peça' : 'peças'} · Total: ${money(total)}*${consult ? ` + ${consult} ${consult === 1 ? 'item' : 'itens'} a consultar` : ''}`
+  );
+}
+
+function renderCart() {
+  const body = $('[data-cart-body]');
+  const foot = $('[data-cart-foot]');
+  const lines = cart.lines();
+
+  if (!lines.length) {
+    body.innerHTML = `
+      <div class="cart__empty">
+        ${BAG_ICON}
+        <p><strong>Sua sacola está vazia</strong></p>
+        <p>Abra um produto e toque em “Adicionar à sacola”.</p>
+        <a class="btn btn--ghost" href="#catalogo" data-close-cart>Ver catálogo</a>
+      </div>`;
+    foot.innerHTML = '';
+    return;
+  }
+
+  body.innerHTML = `<ul class="cart__list">${lines
+    .map(
+      (l) => `
+      <li class="ci ${l.unavailable ? 'ci--off' : ''}">
+        <a class="ci__img" href="#/p/${esc(l.id)}" data-close-cart>${l.image ? imgTag(l.image, 200, l.title) : ICONS.outros}</a>
+        <div class="ci__info">
+          <a class="ci__title" href="#/p/${esc(l.id)}" data-close-cart>${esc(l.title)}</a>
+          <p class="ci__meta">${[l.code ? `Cód. ${esc(l.code)}` : '', l.size ? `Tam. ${esc(l.size)}` : ''].filter(Boolean).join(' · ')}</p>
+          ${l.reason ? `<p class="ci__warn">${l.reason}. Não vai no pedido.</p>` : `<p class="ci__price">${l.price != null ? money(l.price * l.qty) : 'Consulte'}</p>`}
+        </div>
+        <div class="ci__actions">
+          ${
+            l.unavailable
+              ? ''
+              : `<div class="qty" role="group" aria-label="Quantidade de ${esc(l.title)}">
+                  <button type="button" data-qty="${esc(l.key)}" data-step="-1" aria-label="Diminuir">−</button>
+                  <span aria-live="polite">${l.qty}</span>
+                  <button type="button" data-qty="${esc(l.key)}" data-step="1" aria-label="Aumentar" ${l.qty >= MAX_QTY ? 'disabled' : ''}>+</button>
+                </div>`
+          }
+          <button type="button" class="ci__remove" data-remove="${esc(l.key)}">Remover</button>
+        </div>
+      </li>`
+    )
+    .join('')}</ul>`;
+
+  const ok = lines.filter((l) => !l.unavailable);
+  const total = ok.filter((l) => l.price != null).reduce((s, l) => s + l.price * l.qty, 0);
+  const consult = ok.some((l) => l.price == null);
+  const n = ok.reduce((s, l) => s + l.qty, 0);
+  foot.innerHTML = `
+    <div class="cart__total"><span>Total${n ? ` · ${n} ${n === 1 ? 'peça' : 'peças'}` : ''}</span><strong>${money(total)}</strong></div>
+    ${consult ? '<p class="cart__note">Alguns itens estão com valor a consultar.</p>' : ''}
+    <a class="btn btn--wa" target="_blank" rel="noopener" ${ok.length ? `href="${waLink(cartMessage(lines))}"` : 'aria-disabled="true"'}>${WA_ICON}Finalizar pelo WhatsApp</a>
+    <p class="cart__note">A loja confirma disponibilidade, frete e pagamento com você.</p>
+    <button type="button" class="cart__clear" data-clear-cart>Esvaziar sacola</button>`;
+}
+
+function openCart() {
+  if (!$('[data-sheet]').hidden) closeProduct();
+  toggleDrawer(false);
+  renderCart();
+  const c = $('[data-cart]');
+  c.hidden = false;
+  document.body.classList.add('lock');
+  $('[data-cart-panel]').focus({ preventScroll: true });
+}
+
+function closeCart() {
+  const c = $('[data-cart]');
+  if (c.hidden) return;
+  c.hidden = true;
+  document.body.classList.remove('lock');
 }
 
 /* ---------------- Router ---------------- */
@@ -341,12 +544,22 @@ function bind() {
       renderGrid();
     }
     if (e.target.closest('[data-close-sheet]')) closeProduct();
+    if (e.target.closest('[data-open-cart]')) openCart();
+    if (e.target.closest('[data-close-cart]')) closeCart();
+    const q = e.target.closest('[data-qty]');
+    if (q) {
+      const it = cart.find(q.dataset.qty);
+      if (it) cart.setQty(q.dataset.qty, it.qty + Number(q.dataset.step));
+    }
+    const rm = e.target.closest('[data-remove]');
+    if (rm) cart.remove(rm.dataset.remove);
+    if (e.target.closest('[data-clear-cart]') && confirm('Tirar todos os itens da sacola?')) cart.clear();
     if (e.target.closest('[data-open-drawer]')) toggleDrawer(true);
     if (e.target.closest('[data-close-drawer]')) toggleDrawer(false);
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeProduct(); toggleDrawer(false); }
+    if (e.key === 'Escape') { closeCart(); closeProduct(); toggleDrawer(false); }
   });
 
   let t;
@@ -373,6 +586,10 @@ function bind() {
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
 
   $('[data-year]').textContent = new Date().getFullYear();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === CART_KEY) { cart.load(); renderCartCount(); if (!$('[data-cart]').hidden) renderCart(); }
+  });
 }
 
 function toggleDrawer(open) {
@@ -383,5 +600,7 @@ function toggleDrawer(open) {
   document.body.classList.toggle('lock', open);
 }
 
+cart.load();
+renderCartCount();
 bind();
 load();
