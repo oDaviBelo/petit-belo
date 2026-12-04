@@ -4,5 +4,10 @@
   "private": true,
   "description": "Catálogo da Petit Belo (moda infantil e laços) alimentado por uma pasta do Google Drive.",
   "type": "module",
-  "engines": { "node": "22.x" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
 }

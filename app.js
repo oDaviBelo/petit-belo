@@ -41,7 +41,7 @@ const waLink = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(te
 const productUrl = (p) => `${location.origin}/#/p/${p.id}`;
 const waProduct = (p, size) =>
   waLink(
-    `Olá, Petit Belo! 💕 Tenho interesse neste produto:\n\n*${p.title}*${size ? `\nTamanho: ${size}` : ''}\nValor: ${money(p.price)}\n\n${productUrl(p)}`
+    `Olá, Petit Belo! 💕 Tenho interesse neste produto:\n\n*${p.title}*${p.code ? `\nCódigo: ${p.code}` : ''}${size ? `\nTamanho: ${size}` : ''}\nValor: ${money(p.price)}\n\n${productUrl(p)}`
   );
 
 const state = { data: null, cat: 'todos', q: '', sort: 'destaque' };
@@ -90,7 +90,7 @@ function renderHero() {
 function catVisual(c, i) {
   const p = state.data.products.find((x) => x.category === c.slug && x.images.length);
   if (p) return `<span class="cat__img" style="background-image:url('${img(p.images[0], 240)}')"></span>`;
-  return `<span class="cat__img" style="--bg:${TINTS[i % TINTS.length]}">${ICONS[c.slug] || ICONS.outros}</span>`;
+  return `<span class="cat__img" style="--bg:${TINTS[i % TINTS.length]}">${ICONS[c.icon] || ICONS.outros}</span>`;
 }
 
 function renderCats() {
@@ -127,7 +127,7 @@ function filtered() {
   if (state.cat !== 'todos') list = list.filter((p) => p.category === state.cat);
   if (state.q) {
     const q = norm(state.q);
-    list = list.filter((p) => norm(`${p.title} ${p.description} ${p.categoryName} ${p.colors.join(' ')}`).includes(q));
+    list = list.filter((p) => norm(`${p.code} ${p.title} ${p.description} ${p.categoryName} ${p.colors.join(' ')}`).includes(q));
   }
   const byPrice = (dir) => (a, b) => ((a.price ?? Infinity) - (b.price ?? Infinity)) * dir;
   if (state.sort === 'menor') list.sort(byPrice(1));
@@ -146,7 +146,7 @@ function cardHtml(p) {
     : '';
   const media = p.images.length
     ? imgTag(p.images[0], 600, p.title) + (p.images[1] ? imgTag(p.images[1], 600, '', 'alt') : '')
-    : `<div class="gallery__noimg">${ICONS[p.category] || ICONS.outros}</div>`;
+    : `<div class="gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}</div>`;
   return `
     <article class="card">
       <a class="card__link" href="#/p/${p.id}" aria-label="${esc(p.title)}, ${money(p.price)}">
@@ -193,7 +193,7 @@ function openProduct(id) {
 
   const slides = p.images.length
     ? p.images.map((im, i) => `<div class="gallery__slide">${imgTag(im, 1200, `${p.title} — foto ${i + 1}`, '', i === 0)}</div>`).join('')
-    : `<div class="gallery__slide gallery__noimg">${ICONS[p.category] || ICONS.outros}</div>`;
+    : `<div class="gallery__slide gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}</div>`;
   const multi = p.images.length > 1;
 
   const related = state.data.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
@@ -214,6 +214,7 @@ function openProduct(id) {
         <div>
           <p class="eyebrow"><a href="#/c/${p.category}" style="text-decoration:none">${esc(p.categoryName)}</a></p>
           <h1 id="p-title">${esc(p.title)}</h1>
+          ${p.code ? `<p class="pd__code">Cód. ${esc(p.code)}</p>` : ''}
         </div>
         ${priceHtml(p, 'pd__price')}
         ${p.description ? `<p class="pd__desc">${esc(p.description)}</p>` : ''}

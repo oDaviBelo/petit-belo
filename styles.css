@@ -352,6 +352,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .pd__info { padding: 22px 20px 28px; display: grid; gap: 16px; align-content: start; }
 .pd__info h1 { font-size: clamp(30px, 7vw, 42px); }
 .pd__price { font-size: 26px; }
+.pd__code { margin: 6px 0 0; font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
 .pd__desc { margin: 0; color: var(--ink-soft); white-space: pre-line; }
 .pd__label { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin: 0 0 8px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
