@@ -31,10 +31,11 @@ const tree = {
 };
 
 const csv = [
-  'Código,Título,Preço,Preço promocional,Descrição,Tamanhos,Cores,Tecido,Destaque,Esgotado',
-  'LAC-002,Laço antigo,10,,,,,,FALSE,FALSE',
-  'LAC-001,Laço rosa,"R$ 25,00","R$ 20,00",lindo,,"Rosa, Branco",,FALSE,TRUE',
-  'LAC-003,Sem pasta,abc,,,,,,FALSE,FALSE',
+  'Código,Título,Preço,Preço promocional,Descrição,Tamanhos,Cores,Tecido,Destaque,Esgotado,Categoria',
+  'LAC-002,Laço antigo,10,,,,,,FALSE,FALSE,',
+  'LAC-001,Laço rosa,"R$ 25,00","R$ 20,00",lindo,,"Rosa, Branco",,FALSE,TRUE,Outra categoria',
+  'LAC-003,Sem pasta,abc,,,,,,FALSE,FALSE,',
+  'TIA-001,Tiara flor,"R$ 30,00",,,,,,FALSE,FALSE,Laços & Tiaras',
 ].join('\n');
 
 const io = {
@@ -47,9 +48,11 @@ test('monta o catálogo a partir da planilha e das pastas', async () => {
   const { categories, products, problems } = await buildCatalog({ rootId: 'root', io });
 
   // Categorias = pastas do Drive, com o nome como está; _ARQUIVO fica de fora.
+  // Produto sem pasta usa a coluna Categoria; sem ela, vai para "Outros".
   assert.deepEqual(categories.map((c) => [c.name, c.count, c.icon]), [
     ['CAMISAS', 1, 'blusas'],
-    ['Laços & Tiaras', 1, 'lacos'],
+    ['Laços & Tiaras', 2, 'lacos'],
+    ['Outros', 1, 'outros'],
     ['Pijamas', 0, 'pijamas'],
   ]);
 
@@ -60,8 +63,14 @@ test('monta o catálogo a partir da planilha e das pastas', async () => {
   assert.equal(laco.soldOut, true);
   assert.deepEqual(laco.colors, ['Rosa', 'Branco']);
   assert.deepEqual(laco.images, ['img-a', 'img-b']);
-  assert.equal(laco.categoryName, 'Laços & Tiaras');
+  assert.equal(laco.categoryName, 'Laços & Tiaras', 'a pasta do Drive vale mais que a coluna Categoria');
   assert.equal(laco.category, 'lacos-tiaras');
+
+  // Linhas sem pasta aparecem mesmo assim, sem fotos
+  const tiara = products.find((p) => p.code === 'TIA-001');
+  assert.deepEqual([tiara.categoryName, tiara.images, tiara.price, tiara.folder], ['Laços & Tiaras', [], 30, '']);
+  const semPasta = products.find((p) => p.code === 'LAC-003');
+  assert.deepEqual([semPasta.categoryName, semPasta.price], ['Outros', null]);
 
   const antigo = products.find((p) => p.folder === 'CAMISA 1');
   assert.equal(antigo.title, 'Camisa Bebe');
@@ -69,14 +78,25 @@ test('monta o catálogo a partir da planilha e das pastas', async () => {
   assert.deepEqual(antigo.images, ['img-old']);
 
   // Ordem: linhas da planilha primeiro, formato antigo no fim.
-  assert.deepEqual(products.map((p) => p.code || p.folder), ['LAC-001', 'CAMISA 1']);
-  assert.ok(!products.some((p) => p.code === 'LAC-002'), 'produto em _ARQUIVO não aparece');
+  assert.deepEqual(products.map((p) => p.code || p.folder), ['LAC-001', 'LAC-003', 'TIA-001', 'CAMISA 1']);
+  assert.ok(!products.some((p) => p.code === 'LAC-002'), 'produto em _ARQUIVO não aparece, mesmo com linha na planilha');
 
   const msgs = problems.map((p) => `${p.level}|${p.where}|${p.msg}`).join('\n');
   assert.match(msgs, /erro\|Pasta Laços & Tiaras \/ Laço azul\|Tem fotos, mas o nome da pasta não começa/);
-  assert.match(msgs, /erro\|Planilha, linha 2\|Nenhuma pasta começa com o código LAC-002/);
-  assert.match(msgs, /erro\|Planilha, linha 4\|Nenhuma pasta começa com o código LAC-003/);
+  assert.match(msgs, /aviso\|Planilha, linha 2\|O código LAC-002 está numa pasta arquivada/);
+  assert.match(msgs, /aviso\|Planilha, linha 4\|Nenhuma pasta começa com o código LAC-003.*foto em breve/);
+  assert.match(msgs, /erro\|Planilha, linha 4\|Preço "abc" não é um valor válido/);
+  assert.match(msgs, /aviso\|Planilha, linha 4\|Sem categoria/);
   assert.match(msgs, /aviso\|Pasta CAMISAS \/ CAMISA 1\|Produto no formato antigo/);
+});
+
+test('planilha nova sem nenhuma pasta: o site continua com todos os produtos', async () => {
+  const onlySheet = { ...io, listFolder: async (id) => (id === 'root' ? [{ id: 'sheet', title: 'Catálogo', type: 'sheet' }] : []) };
+  const { products, problems, suspicious } = await buildCatalog({ rootId: 'root', io: onlySheet });
+  assert.deepEqual(products.map((p) => p.code), ['LAC-002', 'LAC-001', 'LAC-003', 'TIA-001']);
+  assert.ok(products.every((p) => !p.images.length));
+  assert.equal(suspicious, false, 'produto sem pasta não deixa o cache curto');
+  assert.ok(!problems.some((p) => p.level === 'erro' && /Não aparece no site/.test(p.msg) && /linha/.test(p.where) && !/Preço/.test(p.msg)));
 });
 
 test('pasta que não abre vira erro e o resto continua', async () => {
@@ -86,9 +106,11 @@ test('pasta que não abre vira erro e o resto continua', async () => {
   assert.ok(problems.some((p) => p.where === 'Pasta CAMISAS' && /Não consegui abrir/.test(p.msg)));
 });
 
-test('leitura sem fotos ou sem produtos é suspeita (cache curto)', async () => {
-  const { isSuspicious } = await import('../api/catalogo.js');
-  assert.equal(isSuspicious([]), true);
-  assert.equal(isSuspicious([{ images: ['a'] }, { images: [] }]), true);
-  assert.equal(isSuspicious([{ images: ['a'] }]), false);
+test('pasta de produto que vem sem fotos deixa o cache curto', async () => {
+  const normal = await buildCatalog({ rootId: 'root', io });
+  assert.equal(normal.suspicious, false);
+  const semFotos = { ...io, listFolder: async (id) => (id === 'p-lac1' ? [] : io.listFolder(id)) };
+  assert.equal((await buildCatalog({ rootId: 'root', io: semFotos })).suspicious, true);
+  const vazio = { ...io, readSheetCsv: async () => 'Código,Título', listFolder: async (id) => (id === 'root' ? [] : []) };
+  assert.equal((await buildCatalog({ rootId: 'root', io: vazio })).suspicious, true);
 });

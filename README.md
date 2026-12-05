@@ -27,6 +27,7 @@ roupas/
 | Preço | Vazio aparece como "Consulte". Aceita `29,90`, `R$ 29,90`, `29.90`. |
 | Preço promocional | Se for menor que o preço, o preço normal aparece riscado. |
 | Descrição, Tamanhos, Cores, Tecido | Opcionais. Tamanhos e cores separados por vírgula. |
+| Categoria | Usada quando o produto ainda não tem pasta no Drive. Se tem pasta, vale a pasta de categoria. Vazio: "Outros". |
 | Destaque | Aparece primeiro e pode virar a foto de capa do site. |
 | Esgotado | Continua no site com o selo "Esgotado". |
 
@@ -34,7 +35,11 @@ A ordem dos produtos no site segue a ordem das linhas (destaques primeiro). A ab
 
 ### Categorias
 
-Cada pasta dentro de `roupas` é uma categoria, e o site usa o nome exatamente como está no Drive. Pasta vazia aparece como "em breve". O ícone mostrado quando a categoria não tem foto é escolhido por palavra-chave no nome (laço, vestido, pijama…), só para enfeitar.
+Cada pasta dentro da pasta principal é uma categoria, e o site usa o nome exatamente como está no Drive. Pasta vazia aparece como "em breve". Produto que ainda não tem pasta usa a coluna "Categoria" da planilha.
+
+### Produto sem pasta / com problema
+
+Um produto com problema nunca derruba os outros. Linha da planilha sem pasta no Drive aparece no site com "Foto em breve" (e um aviso no /conferir); assim que a pasta com o código for criada, as fotos entram sozinhas. Só não aparece o que estiver numa pasta arquivada (`_ARQUIVO`). O ícone mostrado quando a categoria não tem foto é escolhido por palavra-chave no nome (laço, vestido, pijama…), só para enfeitar.
 
 ### Tirar um produto do ar
 

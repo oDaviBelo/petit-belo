@@ -370,8 +370,12 @@ svg .fill { fill: currentColor; stroke: none; }
 .gallery__dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .6); transition: width .2s, background .2s; }
 .gallery__dots span.on { width: 20px; border-radius: 6px; background: #fff; }
 .gallery__thumbs { display: none; }
-.gallery__noimg { aspect-ratio: 4 / 5; display: grid; place-items: center; color: var(--primary); }
-.gallery__noimg svg { width: 64px; height: 64px; }
+.gallery__noimg {
+  aspect-ratio: 4 / 5; display: grid; place-content: center; justify-items: center; gap: 10px;
+  color: var(--primary); background: linear-gradient(160deg, var(--peach-tint), var(--sage-tint));
+}
+.gallery__noimg svg { width: 64px; height: 64px; opacity: .8; }
+.gallery__noimg span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); }
 
 .pd__info { padding: 22px 20px 28px; display: grid; gap: 16px; align-content: start; }
 .pd__info h1 { font-size: clamp(30px, 7vw, 42px); }

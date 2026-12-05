@@ -149,7 +149,7 @@ function cardHtml(p) {
     : '';
   const media = p.images.length
     ? imgTag(p.images[0], 600, p.title) + (p.images[1] ? imgTag(p.images[1], 600, '', 'alt') : '')
-    : `<div class="gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}</div>`;
+    : `<div class="gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}<span>Foto em breve</span></div>`;
   return `
     <article class="card">
       <a class="card__link" href="#/p/${p.id}" aria-label="${esc(p.title)}, ${money(p.price)}">
@@ -211,7 +211,7 @@ function openProduct(id) {
 
   const slides = p.images.length
     ? p.images.map((im, i) => `<div class="gallery__slide">${imgTag(im, 1200, `${p.title} — foto ${i + 1}`, '', i === 0)}</div>`).join('')
-    : `<div class="gallery__slide gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}</div>`;
+    : `<div class="gallery__slide gallery__noimg">${ICONS[p.categoryIcon] || ICONS.outros}<span>Foto em breve</span></div>`;
   const multi = p.images.length > 1;
 
   const related = state.data.products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
