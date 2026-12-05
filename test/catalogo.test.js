@@ -20,7 +20,12 @@ const tree = {
     { id: 'img-a', title: '01.jpg', type: 'image' },
   ],
   'p-semcod': [{ id: 'img-x', title: '01.jpg', type: 'image' }],
-  'cat-camisas': [{ id: 'p-old', title: 'CAMISA 1', type: 'folder' }],
+  'cat-camisas': [
+    { id: 'p-old', title: 'CAMISA 1', type: 'folder' },
+    { id: 'p-cam9', title: 'CAM-009 Camisa 9', type: 'folder' }, // sem linha na planilha
+  ],
+  'p-cam9': [{ id: 'fotos9', title: 'FOTOS', type: 'folder' }],
+  fotos9: [{ id: 'img-9b', title: '2.png', type: 'image' }, { id: 'img-9a', title: '1.png', type: 'image' }],
   'p-old': [
     { id: 'dados', title: 'Dados', type: 'doc' },
     { id: 'fotos', title: 'FOTOS', type: 'folder' },
@@ -50,11 +55,21 @@ test('monta o catálogo a partir da planilha e das pastas', async () => {
   // Categorias = pastas do Drive, com o nome como está; _ARQUIVO fica de fora.
   // Produto sem pasta usa a coluna Categoria; sem ela, vai para "Outros".
   assert.deepEqual(categories.map((c) => [c.name, c.count, c.icon]), [
-    ['CAMISAS', 1, 'blusas'],
-    ['Laços & Tiaras', 2, 'lacos'],
+    ['CAMISAS', 2, 'blusas'],
+    ['Laços & Tiaras', 3, 'lacos'],
     ['Outros', 1, 'outros'],
     ['Pijamas', 0, 'pijamas'],
   ]);
+
+  // Pasta com fotos e sem linha na planilha aparece com o nome da pasta
+  const cam9 = products.find((p) => p.folder === 'CAM-009 Camisa 9');
+  assert.deepEqual(
+    [cam9.title, cam9.code, cam9.id, cam9.price, cam9.images, cam9.categoryName],
+    ['Camisa 9', 'CAM-009', 'p-cam9', null, ['img-9a', 'img-9b'], 'CAMISAS']
+  );
+  // "Laço azul" não tem cara de código: título é o nome da pasta inteiro
+  const azul = products.find((p) => p.folder === 'Laço azul');
+  assert.deepEqual([azul.title, azul.code], ['Laço azul', '']);
 
   const laco = products.find((p) => p.code === 'LAC-001');
   assert.equal(laco.id, 'lac-001');
@@ -78,11 +93,14 @@ test('monta o catálogo a partir da planilha e das pastas', async () => {
   assert.deepEqual(antigo.images, ['img-old']);
 
   // Ordem: linhas da planilha primeiro, formato antigo no fim.
-  assert.deepEqual(products.map((p) => p.code || p.folder), ['LAC-001', 'LAC-003', 'TIA-001', 'CAMISA 1']);
+  // Ordem: com foto primeiro (planilha, depois só-pasta por nome), depois sem foto
+  assert.deepEqual(products.map((p) => p.code || p.folder), ['LAC-001', 'CAM-009', 'CAMISA 1', 'Laço azul', 'LAC-003', 'TIA-001']);
   assert.ok(!products.some((p) => p.code === 'LAC-002'), 'produto em _ARQUIVO não aparece, mesmo com linha na planilha');
 
   const msgs = problems.map((p) => `${p.level}|${p.where}|${p.msg}`).join('\n');
-  assert.match(msgs, /erro\|Pasta Laços & Tiaras \/ Laço azul\|Tem fotos, mas o nome da pasta não começa/);
+  assert.match(msgs, /aviso\|Pasta Laços & Tiaras \/ Laço azul\|O nome da pasta não começa com nenhum código.*Aparece com o nome da pasta/);
+  assert.match(msgs, /aviso\|Pasta CAMISAS \/ CAM-009 Camisa 9\|O nome da pasta não começa/);
+  assert.ok(!/FOTOS\|/.test(msgs), 'não reclama da subpasta FOTOS');
   assert.match(msgs, /aviso\|Planilha, linha 2\|O código LAC-002 está numa pasta arquivada/);
   assert.match(msgs, /aviso\|Planilha, linha 4\|Nenhuma pasta começa com o código LAC-003.*foto em breve/);
   assert.match(msgs, /erro\|Planilha, linha 4\|Preço "abc" não é um valor válido/);
