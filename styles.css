@@ -326,7 +326,11 @@ svg .fill { fill: currentColor; stroke: none; }
 .footer a { color: #fff; text-decoration: none; line-height: 2; }
 .footer a:hover { text-decoration: underline; }
 .footer__title { font-size: 12px !important; letter-spacing: .14em; text-transform: uppercase; color: #B8B39F; margin: 0 0 4px !important; font-weight: 600; }
-.footer__bottom { margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; color: #B8B39F; }
+.footer__bottom {
+  margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; color: #B8B39F;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
+}
+.footer__bottom a { color: #E7E4D8; line-height: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- Floating WhatsApp ---------- */
 .fab {

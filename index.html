@@ -34,12 +34,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
 
-      <a href="#/" class="logo" aria-label="Petit Belo, início">
+      <a href="#/" class="logo" aria-label="Petit Belo, início" data-home>
         <img class="logo__img" src="/brand/logo.webp" alt="Petit Belo" width="459" height="150" />
       </a>
 
       <nav class="nav" aria-label="Principal">
-        <a href="#/">Início</a>
+        <a href="#/" data-home>Início</a>
         <a href="#categorias">Categorias</a>
         <a href="#catalogo">Catálogo</a>
         <a href="#como-comprar">Como comprar</a>
@@ -95,7 +95,7 @@
   </aside>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero" id="inicio">
       <div class="wrap hero__grid">
         <div class="hero__text">
           <p class="eyebrow">Moda infantil &amp; acessórios</p>
@@ -188,7 +188,10 @@
         <a href="#como-comprar">Como comprar</a>
       </div>
     </div>
-    <div class="wrap footer__bottom">© <span data-year></span> Petit Belo</div>
+    <div class="wrap footer__bottom">
+      <span>© <span data-year></span> Petit Belo</span>
+      <span>Desenvolvido por <a href="https://davibelo-dev.vercel.app/" target="_blank" rel="noopener">Davi Belo</a></span>
+    </div>
   </footer>
 
   <a class="fab" href="#" data-wa aria-label="Comprar pelo WhatsApp">

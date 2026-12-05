@@ -17,7 +17,8 @@ export default async function handler(req, res) {
   }
 
   if (req.query && req.query.formato === 'json') {
-    return res.status(200).json({ checkedAt: new Date().toISOString(), ...data });
+    const { sheetUrl, ...rest } = data; // não expõe o link da planilha
+    return res.status(200).json({ checkedAt: new Date().toISOString(), ...rest });
   }
 
   const errors = data.problems.filter((p) => p.level === 'erro');
@@ -50,8 +51,6 @@ export default async function handler(req, res) {
   li span { color: #6B6555; }
   .erros li { --c: #B3261E; }
   .avisos li { --c: #C98A1B; }
-  a { color: #5E6342; }
-  .links { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; }
 </style>
 </head>
 <body>
@@ -67,11 +66,6 @@ export default async function handler(req, res) {
   ${!data.problems.length ? '<p class="ok">Tudo certo: nenhum problema encontrado.</p>' : ''}
   ${errors.length ? `<h2>Erros: algo não aparece ou aparece errado</h2><div class="erros">${list(errors)}</div>` : ''}
   ${warnings.length ? `<h2>Avisos</h2><div class="avisos">${list(warnings)}</div>` : ''}
-  <div class="links">
-    ${data.sheetUrl ? `<a href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">Abrir a planilha</a>` : ''}
-    <a href="https://drive.google.com/drive/folders/${esc(rootId)}" target="_blank" rel="noopener">Abrir a pasta no Drive</a>
-    <a href="/">Ver o site</a>
-  </div>
 </main>
 </body>
 </html>`);

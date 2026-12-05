@@ -558,6 +558,15 @@ function bind() {
       state.cat = slug;
       renderGrid();
     }
+    // "Início" e o logo: volta ao banner principal mesmo se o endereço já for #/
+    if (e.target.closest('[data-home]')) {
+      e.preventDefault();
+      closeProduct(true);
+      closeCart();
+      toggleDrawer(false);
+      if (location.hash && location.hash !== '#/') history.pushState(null, '', '#/');
+      document.getElementById('inicio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     if (e.target.closest('[data-close-sheet]')) closeProduct();
     if (e.target.closest('[data-clear-filters]')) clearFilters();
     if (e.target.closest('[data-open-cart]')) openCart();
