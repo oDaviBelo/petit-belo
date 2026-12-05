@@ -49,7 +49,7 @@ Mova a pasta dele para `_ARQUIVO` (ou qualquer pasta que comece com `_`) ou apag
 
 Abra **/conferir** no site (ex.: `https://petit-belo.vercel.app/conferir`). A página lê o Drive na hora e lista linhas sem pasta, pastas com fotos sem código, preços inválidos, produtos sem foto etc. `?formato=json` devolve o mesmo em JSON.
 
-O site atualiza sozinho em até ~1 minuto (cache da API). Não precisa publicar de novo. Se alguma pasta de produto vier sem fotos (por exemplo, logo depois de mexer no compartilhamento), essa leitura fica só 15 segundos em cache.
+O site atualiza sozinho em até ~1 minuto (cache da API). Não precisa publicar de novo. Se todas as pastas de produto vierem sem fotos (por exemplo, logo depois de mexer no compartilhamento), essa leitura fica só 15 segundos em cache.
 
 ### Formato antigo
 

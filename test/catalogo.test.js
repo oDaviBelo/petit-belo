@@ -124,11 +124,13 @@ test('pasta que não abre vira erro e o resto continua', async () => {
   assert.ok(problems.some((p) => p.where === 'Pasta CAMISAS' && /Não consegui abrir/.test(p.msg)));
 });
 
-test('pasta de produto que vem sem fotos deixa o cache curto', async () => {
+test('todas as pastas de produto sem fotos deixam o cache curto', async () => {
   const normal = await buildCatalog({ rootId: 'root', io });
   assert.equal(normal.suspicious, false);
-  const semFotos = { ...io, listFolder: async (id) => (id === 'p-lac1' ? [] : io.listFolder(id)) };
-  assert.equal((await buildCatalog({ rootId: 'root', io: semFotos })).suspicious, true);
+  const umaVazia = { ...io, listFolder: async (id) => (id === 'p-lac1' ? [] : io.listFolder(id)) };
+  assert.equal((await buildCatalog({ rootId: 'root', io: umaVazia })).suspicious, false, 'algumas pastas esperando foto é normal');
+  const todasVazias = { ...io, listFolder: async (id) => (tree[id] || []).filter((f) => f.type !== 'image') };
+  assert.equal((await buildCatalog({ rootId: 'root', io: todasVazias })).suspicious, true);
   const vazio = { ...io, readSheetCsv: async () => 'Código,Título', listFolder: async (id) => (id === 'root' ? [] : []) };
   assert.equal((await buildCatalog({ rootId: 'root', io: vazio })).suspicious, true);
 });
