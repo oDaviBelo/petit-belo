@@ -12,6 +12,8 @@ const ICONS = {
   pijamas: '<svg viewBox="0 0 24 24"><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z"/><path d="M16 4.5v3M14.5 6h3"/></svg>',
   praia: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M12 2.5v1.3M12 14.2v1.3M5.5 9H4.2M19.8 9h-1.3M3 19c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></svg>',
   acessorios: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8L18 21l-.8-2.4-2-.8 2-.8z"/></svg>',
+  tiaras: '<svg viewBox="0 0 24 24"><path d="M3.5 18a8.5 8.5 0 0 1 17 0"/><path d="M7.5 11.5 8.5 7l2 2.4L12 5.5l1.5 3.9 2-2.4 1 4.5"/><circle cx="12" cy="4" r=".9"/></svg>',
+  meias: '<svg viewBox="0 0 24 24"><path d="M9 3h6v8.5l3.6 4.3a3 3 0 0 1-4.5 4L9.6 15.3A2.5 2.5 0 0 1 9 13.7z"/><path d="M9 6.5h6M14.5 16.5l2-2"/></svg>',
   outros: '<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/></svg>',
 };
 const TINTS = ['var(--peach-tint)', 'var(--caramel-tint)', 'var(--sage-tint)', 'var(--baby-tint)', 'var(--peach-soft)'];
@@ -90,10 +92,9 @@ function renderHero() {
   pre.src = img(p.images[0], 900);
 }
 
+// Círculo da categoria: sempre a ilustração (nunca foto), com animação leve.
 function catVisual(c, i) {
-  const p = state.data.products.find((x) => x.category === c.slug && x.images.length);
-  if (p) return `<span class="cat__img" style="background-image:url('${img(p.images[0], 240)}')"></span>`;
-  return `<span class="cat__img" style="--bg:${TINTS[i % TINTS.length]}">${ICONS[c.icon] || ICONS.outros}</span>`;
+  return `<span class="cat__img" style="--bg:${TINTS[i % TINTS.length]};--d:${(i % 5) * -0.7}s">${ICONS[c.icon] || ICONS.outros}</span>`;
 }
 
 function renderCats() {

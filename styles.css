@@ -221,7 +221,22 @@ svg .fill { fill: currentColor; stroke: none; }
   width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--cream);
   display: grid; place-items: center; background: var(--bg, var(--peach-tint)) center / cover; color: var(--primary);
 }
-.cat__img svg { width: 36px; height: 36px; stroke-width: 1.5; }
+.cat__img svg {
+  width: 38px; height: 38px; stroke-width: 1.5;
+  animation: cat-float 3.6s ease-in-out infinite; animation-delay: var(--d, 0s);
+  transform-origin: 50% 70%;
+}
+.cat a:hover .cat__img svg, .cat a:focus-visible .cat__img svg { animation: cat-wiggle .7s ease-in-out; }
+@keyframes cat-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-3px) rotate(-5deg); }
+  75% { transform: translateY(1px) rotate(4deg); }
+}
+@keyframes cat-wiggle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.15) rotate(-10deg); }
+  60% { transform: scale(1.1) rotate(8deg); }
+}
 .cat__name { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
 .cat__count { font-size: 12px; color: var(--ink-soft); margin-top: -6px; }
 .cat--empty .cat__ring { background: var(--line); }
